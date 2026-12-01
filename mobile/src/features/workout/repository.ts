@@ -300,11 +300,39 @@ export function updateSet(db: SyncDb, setId: number, values: SetValues): void {
   db.update(schema.loggedSets).set(values).where(eq(schema.loggedSets.id, setId)).run();
 }
 
+/**
+ * Zamyka serię i przepisuje jej powtórzenia i ciężar na następną niewykonaną serię tego samego
+ * ćwiczenia (przy jednostronnym — tej samej strony). Po pierwszej uzupełnia się druga, po drugiej
+ * trzecia; to, co faktycznie się podniosło, jest lepszą podpowiedzią niż cel z planu.
+ */
 export function completeSet(db: SyncDb, setId: number, values: SetValues = {}, now = nowIso()): void {
-  db.update(schema.loggedSets)
-    .set({ ...values, completedAt: now })
-    .where(eq(schema.loggedSets.id, setId))
-    .run();
+  db.transaction((tx) => {
+    tx.update(schema.loggedSets)
+      .set({ ...values, completedAt: now })
+      .where(eq(schema.loggedSets.id, setId))
+      .run();
+
+    const done = tx.select().from(schema.loggedSets).where(eq(schema.loggedSets.id, setId)).get();
+    if (!done) return;
+    const next = tx
+      .select()
+      .from(schema.loggedSets)
+      .where(
+        and(
+          eq(schema.loggedSets.sessionExerciseId, done.sessionExerciseId),
+          isNull(schema.loggedSets.completedAt),
+          done.side === null ? isNull(schema.loggedSets.side) : eq(schema.loggedSets.side, done.side),
+        ),
+      )
+      .orderBy(asc(schema.loggedSets.setNumber), asc(schema.loggedSets.id))
+      .all()
+      .find((s) => s.setNumber > done.setNumber);
+    if (!next) return;
+    tx.update(schema.loggedSets)
+      .set({ repsCompleted: done.repsCompleted, weightKg: done.weightKg })
+      .where(eq(schema.loggedSets.id, next.id))
+      .run();
+  });
 }
 
 /** Cofa oznaczenie serii jako wykonanej (pomyłka podczas treningu). */

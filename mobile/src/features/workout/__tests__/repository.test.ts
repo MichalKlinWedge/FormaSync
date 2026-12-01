@@ -162,6 +162,21 @@ describe('rejestracja serii', () => {
     expect(sessionTonnage([saved])).toBe(7 * 65);
   });
 
+  it('przepisuje powtórzenia i ciężar wykonanej serii na następną', () => {
+    const { db, planId } = setup();
+    const id = startSession(db, { kind: 'plan', planId }, T0);
+    const squat = loadSession(db, id)!.exercises[0];
+
+    completeSet(db, squat.sets[0].id, { repsCompleted: 7, weightKg: 62.5 }, at(60));
+    let sets = loadSession(db, id)!.exercises[0].sets;
+    expect(sets[1]).toMatchObject({ repsCompleted: 7, weightKg: 62.5, completedAt: null });
+
+    updateSet(db, sets[1].id, { repsCompleted: 6 });
+    completeSet(db, sets[1].id, {}, at(200));
+    sets = loadSession(db, id)!.exercises[0].sets;
+    expect(sets[2]).toMatchObject({ repsCompleted: 6, weightKg: 62.5, completedAt: null });
+  });
+
   it('pozwala cofnąć oznaczenie serii', () => {
     const { db, planId } = setup();
     const id = startSession(db, { kind: 'plan', planId }, T0);
