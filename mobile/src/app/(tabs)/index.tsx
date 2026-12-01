@@ -9,6 +9,7 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { db } from '@/db/client';
 import { useScheduledRange } from '@/features/calendar/use-calendar';
+import { ChallengesSection } from '@/features/challenges/challenge-card';
 import { HydrationCard } from '@/features/hydration/hydration-card';
 import { NutritionCard } from '@/features/nutrition/nutrition-card';
 import { useActiveSport } from '@/features/sports/sport-store';
@@ -66,6 +67,8 @@ export default function TodayScreen() {
           <HydrationCard />
 
           <NutritionCard />
+
+          <ChallengesSection />
 
           {active ? (
             <Pressable

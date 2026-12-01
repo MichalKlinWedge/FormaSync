@@ -639,3 +639,41 @@ export const foodPortions = sqliteTable(
   },
   (t) => [index('food_portions_food_idx').on(t.foodId)],
 );
+
+// --- 11. Wyzwania ---
+
+/**
+ * Wyzwanie: jedno ćwiczenie robione codziennie przez wyznaczony okres, aż uzbiera się zadana
+ * suma powtórzeń („1000 podciągnięć w 30 dni”). Kiedy w ciągu dnia — obojętne; liczy się suma.
+ *
+ * Trzymamy tylko to, co ustala użytkownik. Postęp, tempo i dzienna norma wychodzą z logu serii.
+ */
+export const challenges = sqliteTable('challenges', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  title: text('title').notNull(),
+  startDate: text('start_date').notNull(), // YYYY-MM-DD, włącznie
+  endDate: text('end_date').notNull(), // YYYY-MM-DD, włącznie
+  targetReps: integer('target_reps').notNull(),
+  createdAt: createdAt(),
+});
+
+/**
+ * Seria wyzwania — wiersz na każdą, jak porcja wody. Dzień trzymamy osobno od znacznika czasu:
+ * to doba lokalna, a seria dopisana po fakcie („wczoraj zapomniałem”) ma dzień inny niż zapis.
+ */
+export const challengeLogs = sqliteTable(
+  'challenge_logs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    challengeId: integer('challenge_id')
+      .notNull()
+      .references(() => challenges.id, { onDelete: 'cascade' }),
+    loggedAt: text('logged_at').notNull(),
+    dayKey: text('day_key').notNull(), // YYYY-MM-DD
+    reps: integer('reps').notNull(),
+  },
+  (t) => [
+    index('challenge_logs_challenge_idx').on(t.challengeId),
+    index('challenge_logs_day_idx').on(t.dayKey),
+  ],
+);

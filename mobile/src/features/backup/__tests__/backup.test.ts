@@ -91,6 +91,8 @@ describe('createBackup', () => {
       'archived_activities',
       'body_measurements',
       'categories',
+      'challenge_logs',
+      'challenges',
       'equipment',
       'exercise_muscles',
       'exercises',

@@ -82,6 +82,12 @@ export function startOfWeek(key: string): string {
  * Ile tygodni kalendarza dzieli dwa dni; ujemne, gdy drugi wypada wcześniej. Liczymy po
  * poniedziałkach, więc wtorek i następna niedziela to jeden tydzień różnicy, a nie zero.
  */
+/** Ile dni dzieli dwa dni kalendarzowe: z 1 na 3 października to 2. Ujemne, gdy `toKey` wcześniej. */
+export function daysBetween(fromKey: string, toKey: string): number {
+  // Zaokrąglenie zdejmuje godzinę, którą dokłada zmiana czasu w środku okresu.
+  return Math.round((fromDateKey(toKey).getTime() - fromDateKey(fromKey).getTime()) / (24 * 3600 * 1000));
+}
+
 export function weeksBetween(fromKey: string, toKey: string): number {
   const from = fromDateKey(startOfWeek(fromKey)).getTime();
   const to = fromDateKey(startOfWeek(toKey)).getTime();

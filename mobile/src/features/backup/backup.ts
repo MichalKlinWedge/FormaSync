@@ -36,6 +36,8 @@ const TABLES = [
   schema.foods,
   schema.foodPortions,
   schema.mealLogs,
+  schema.challenges,
+  schema.challengeLogs,
   schema.trainingGoals,
   schema.goalWorkouts,
   schema.garminRecords,
