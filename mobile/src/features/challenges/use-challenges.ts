@@ -16,7 +16,13 @@ import {
   type ChallengeSet,
 } from './repository';
 
-export type ChallengeSummary = { challenge: Challenge; progress: ChallengeProgress; recent: number[] };
+export type ChallengeSummary = {
+  challenge: Challenge;
+  progress: ChallengeProgress;
+  recent: number[];
+  /** Dzisiejsze serie — kafelek na „Dziś” pokazuje je pod przyciskiem dodawania. */
+  todaySets: ChallengeSet[];
+};
 
 /** Sygnał zmiany: każda zapisana seria i każda zmiana założeń przelicza widok. */
 function useChallengeSignals() {
@@ -34,6 +40,7 @@ export function useChallenges(today: string): ChallengeSummary[] {
         challenge,
         progress: challengeProgress(challenge, repsByDay(db, challenge.id), today),
         recent: recentSetSizes(db, challenge.id),
+        todaySets: challengeSetsOn(db, challenge.id, today),
       })),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- sygnały zmiany, dane czytają funkcje repozytorium
     [rows, logs, today],
@@ -64,6 +71,7 @@ export function useChallenge(id: number, today: string, dayKey: string): Challen
       challenge,
       progress: challengeProgress(challenge, byDay, today),
       recent: recentSetSizes(db, id),
+      todaySets: challengeSetsOn(db, id, today),
       sets: challengeSetsOn(db, id, dayKey),
       days,
     };

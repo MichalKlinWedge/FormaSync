@@ -3,20 +3,15 @@ import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { db } from '@/db/client';
-import { formatTime } from '@/features/hydration/day';
 import { AddSet } from '@/features/challenges/add-set';
 import { ChallengeBar } from '@/features/challenges/challenge-bar';
+import { SetList } from '@/features/challenges/set-list';
 import { describeProgress, formatReps } from '@/features/challenges/progress';
-import {
-  ChallengeValidationError,
-  logChallengeSet,
-  removeChallengeSet,
-} from '@/features/challenges/repository';
+import { ChallengeValidationError, logChallengeSet } from '@/features/challenges/repository';
 import { useChallenge } from '@/features/challenges/use-challenges';
 import { useTheme } from '@/hooks/use-theme';
 import { addDays, formatDate, formatDayWithWeekday, todayKey } from '@/lib/date';
@@ -108,32 +103,7 @@ export default function ChallengeScreen() {
             <ThemedText type="smallBold" themeColor="textSecondary">
               SERIE · {dayLabel(dayKey).toUpperCase()}
             </ThemedText>
-            {sets.length === 0 ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                Jeszcze ani jednej serii.
-              </ThemedText>
-            ) : (
-              sets.map((set) => {
-                const at = new Date(set.loggedAt);
-                const time = formatTime(at.getHours() * 60 + at.getMinutes());
-                return (
-                  <View key={set.id} style={styles.setRow}>
-                    <ThemedText type="small" themeColor="textSecondary" style={styles.setTime}>
-                      {time}
-                    </ThemedText>
-                    <ThemedText type="small" style={styles.flex}>
-                      {formatReps(set.reps)}
-                    </ThemedText>
-                    <Pressable
-                      accessibilityLabel={`Usuń serię z ${time}`}
-                      hitSlop={8}
-                      onPress={() => removeChallengeSet(db, set.id)}>
-                      <Icon name="close" size={20} color={theme.textSecondary} />
-                    </Pressable>
-                  </View>
-                );
-              })
-            )}
+            <SetList sets={sets} empty="Jeszcze ani jednej serii." />
           </View>
         )}
 
@@ -209,8 +179,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.two },
   stats: { flexDirection: 'row', gap: Spacing.two },
   stat: { flex: 1, borderRadius: 12, padding: Spacing.two, alignItems: 'center', gap: Spacing.half },
-  setRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  setTime: { width: 48 },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, borderRadius: 8, paddingVertical: Spacing.half },
   barLabel: { width: 64 },
   barTrack: { flex: 1, height: 14, borderRadius: 7, overflow: 'hidden' },
